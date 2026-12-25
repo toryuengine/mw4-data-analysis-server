@@ -6,7 +6,7 @@ MW4 武器分析の公開サイト版。
 
 | ページ | 内容 |
 |---|---|
-| `index.php` | 武器比較 |
+| `index.php` | ホーム：更新情報と武器比較 |
 | `weapon-list.php` | 武器一覧 |
 | `weapon.php?id=<武器id>` | アタッチメントの除外の設定 |
 | `customs.php` | カスタム総当たり |
@@ -26,11 +26,17 @@ MW4 武器分析の公開サイト版。
 
 ## 武器のデータの更新
 
-手元の DB か `mw4/incompatible.json` を変えたら、プロジェクトルートで次を実行してデータを書き出して `public/cod/mw4/data/mw4.json` だけアップロードし直す。
+手元の DB か `mw4/incompatible.json` を変えたら、プロジェクトルートで次を実行する。
 
 ```
-mw4\.venv\Scripts\python.exe export_data.py
+mw4\.venv\Scripts\python.exe export_data.py --check                  # 書かずに変更点だけ見る
+mw4\.venv\Scripts\python.exe export_data.py --note "シーズン2 開始"  # 書き出す（--note は省略できる）
 ```
+
+書き出したら `public/cod/mw4/data/` の `mw4.json` と `history.json` をアップロードし直す。
+
+- `history.json` はホーム（武器比較）に出す更新情報。前回の公開データとの差を自動で書く。同じ日に何度実行しても、その日の分は 1 件にまとまる
+- `history_base.json` は、その日の変更を数え直すための控え。アップロードはしない
 
 書き出すのは武器・アタッチメント・カテゴリー・除外ルール・項目の一覧だけ。戦績と DB の接続情報は含まない。
 
@@ -50,6 +56,8 @@ mw4\.venv\Scripts\python.exe export_data.py
 | `public/cod/mw4/assets/app.js` | 画面 |
 | `public/cod/mw4/*.php` | 各ページ。共通の HTML は `inc/page.php` |
 | `export_data.py` | DB から `public/cod/mw4/data/mw4.json` を作る |
+| `history.py` | 前回の公開データとの差から更新履歴を作る |
+| `tests/test_history.py` | 更新履歴の作り方を確かめる（DB は不要） |
 | `tests/compare.py` | core.js の結果が Python 版と一致するか確かめる（Node.js が必要。1 分ほど） |
 
 計算の式を Python 版（`mw4/src/`）で変えたら `core.js` も直し、`tests/compare.py` で確かめる。

@@ -221,6 +221,16 @@ select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1p
 .segmented span { display: block; padding: 7px 14px; border-radius: 8px; color: var(--muted); cursor: pointer; font-weight: 600; }
 .segmented input:checked + span { background: var(--accent); color: #15110a; }
 
+/* ---------- 更新履歴 ---------- */
+
+.history .picker + .picker, .history-past { margin-top: 10px; }
+.history-past > summary { cursor: pointer; margin-bottom: 10px; }
+.history-body { max-height: 320px; overflow-y: auto; }
+.history-weapon { margin-top: 8px; }
+.history-weapon > b { color: var(--accent); }
+.history-weapon ul { margin: 2px 0 0; padding-left: 20px; }
+.history-weapon li { margin: 2px 0; }
+
 /* ---------- 表 ---------- */
 
 .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }

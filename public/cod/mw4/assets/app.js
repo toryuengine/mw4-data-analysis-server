@@ -133,9 +133,49 @@ function statPicker(data, selected, open) {
 
 const statHeads = (stats) => each(stats, (s) => `<th>${esc(s.label)}</th>`);
 
+// ---------- 更新履歴（ホーム） ----------
+
+/** 1 回分の更新。武器ごとに、同じアタッチメントの変更を 1 行にまとめる。 */
+function historyEntry(entry, open) {
+  const weapons = new Map();
+  for (const c of entry.changes) {
+    if (!weapons.has(c.weapon)) weapons.set(c.weapon, new Map());
+    const targets = weapons.get(c.weapon);
+    if (!targets.has(c.target)) targets.set(c.target, []);
+    targets.get(c.target).push(c.text ? esc(c.text)
+      : `${esc(c.label)} <span class="muted">${esc(c.old)}</span> → <b>${esc(c.new)}</b>`);
+  }
+  return `
+    <details class="picker" ${attr(open, "open")}>
+      <summary><span><time datetime="${esc(entry.date)}">${esc(entry.date.replaceAll("-", "/"))}</time>${entry.note ? `　${esc(entry.note)}` : ""}</span>
+        <span class="picker-count">${entry.changes.length ? `${entry.changes.length} 件の変更` : ""}</span></summary>
+      <div class="picker-body history-body">${each([...weapons], ([name, targets]) => `
+        <div class="history-weapon"><b>${esc(name)}</b><ul>${each([...targets], ([target, list]) => `
+          <li>${target ? `${esc(target)}：` : ""}${list.join("、")}</li>`)}</ul></div>`)
+        || '<p class="hint">武器のデータの変更はありません。</p>'}
+      </div>
+    </details>`;
+}
+
+/** 最新の 1 件を開いて出し、それより前は「過去の更新」にたたむ。読み込めなければ何も出さない。 */
+async function showHistory(box) {
+  let entries = [];
+  try {
+    const response = await fetch(new URL("../data/history.json", import.meta.url));
+    if (response.ok) entries = await response.json();
+  } catch { /* 履歴がなくても比較は使える */ }
+  if (!entries.length) return;
+  const [latest, ...past] = entries;
+  box.innerHTML = `<section class="panel history">
+    <h2>更新情報</h2>
+    ${historyEntry(latest, latest.changes.length > 0)}
+    ${past.length ? `<details class="history-past"><summary class="text-link">過去の更新（${past.length} 回）</summary>${each(past, (e) => historyEntry(e, false))}</details>` : ""}
+  </section>`;
+}
+
 // ---------- 武器比較 ----------
 
-function weaponsPage(data, content) {
+async function weaponsPage(data, content) {
   const stats = selectedStats(data);
   const showValues = query.get("values") === "1";
   const columns = stats.map((s) => {
@@ -149,6 +189,7 @@ function weaponsPage(data, content) {
 
   content.innerHTML = `
     ${pageHead("武器比較", `選んだ項目の偏差値（50 が平均・高いほど良い）。小さいほど良い項目は反転済み。全 ${data.weapons.length} 武器。`)}
+    <div id="history"></div>
     <form method="get" class="panel form-panel">
       ${statPicker(data, stats, true)}
       <div class="form-row">
@@ -168,6 +209,7 @@ function weaponsPage(data, content) {
       </table></div>
       <p class="hint">見出しをクリックすると並べ替えられます。${usesKilltime ? `キルタイムは ${data.killtimeDistance}m・全弾胴体で計算。` : ""}</p>
     </section>`}`;
+  await showHistory($("#history"));
 }
 
 // ---------- 武器一覧 ----------

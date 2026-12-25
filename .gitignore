@@ -2,6 +2,11 @@
 # 先頭の / は必要。ないと public/cod/mw4/ まで除外される
 /mw4/
 
+# 手元だけで使う作業メモ（公開しない）
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
 # 接続情報・パスワード
 .env
 .env.*
