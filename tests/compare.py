@@ -1,6 +1,6 @@
 """ブラウザ版（core.js）の計算が Python 版と同じ結果になるか確かめる。Node.js が必要。
 
-    mw4\\.venv\\Scripts\\python.exe sakura\\tests\\compare.py
+    mw4\\.venv\\Scripts\\python.exe tests\\compare.py
 
 先に export_data.py を実行しておくこと。HAN 86 の全探索を含むので 1 分ほどかかる（ケースごとに並列で計算する）。
 """
@@ -13,7 +13,7 @@ import tempfile
 from concurrent.futures import ProcessPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "mw4", "src"))
+sys.path.insert(0, os.path.join(HERE, "..", "mw4", "src"))
 from custom_score import rank_customs  # noqa: E402
 from db import fetch_weapons  # noqa: E402
 from killtime import kill_time  # noqa: E402

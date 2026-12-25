@@ -1,6 +1,6 @@
 """手元の DB と incompatible.json から、公開サイト用のデータ public/cod/mw4/data/mw4.json を作る。
 
-    mw4\\.venv\\Scripts\\python.exe sakura\\export_data.py
+    mw4\\.venv\\Scripts\\python.exe export_data.py
 
 書き出すのは武器・アタッチメント・カテゴリー・除外ルール・項目の一覧だけ。
 学習画面の戦績（loadout / match_record など）と DB の接続情報は読まない・書き出さない。
@@ -13,7 +13,7 @@ from datetime import date
 from decimal import Decimal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(os.path.dirname(HERE), "mw4", "src"))
+sys.path.insert(0, os.path.join(HERE, "mw4", "src"))
 from brute_force import SLOTS, format_item, load_rules  # noqa: E402
 from custom_score import DEFAULT_MAX_COUNT, DEFAULT_TOP, DELTA_COLUMNS, RULES_PATH  # noqa: E402
 from db import fetch_attachments, fetch_categories, fetch_weapons  # noqa: E402
