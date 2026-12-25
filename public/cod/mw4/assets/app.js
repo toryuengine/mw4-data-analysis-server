@@ -3,11 +3,17 @@
 import { average, killTime, standardScores, statValue } from "./core.js";
 import { itemNames, loadRules, pairProblem, resetRules, saveRules } from "./rules.js";
 
+// 左のメニューとホームのカード: [ページ, URL, 名前, アイコン, ホームに出す説明]
 const MENU = [
-  ["weaponlist", "weapon-list.php", "武器一覧", '<path d="M9 6h12"/><path d="M9 12h12"/><path d="M9 18h12"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'],
-  ["weapons", "index.php", "武器比較", '<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/>'],
-  ["customs", "customs.php", "カスタム総当たり", '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>'],
-  ["killtime", "killtime.php", "キルタイム", '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/>'],
+  ["home", "index.php", "ホーム", '<path d="M3 11l9-8 9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>'],
+  ["weaponlist", "weapon-list.php", "武器一覧", '<path d="M9 6h12"/><path d="M9 12h12"/><path d="M9 18h12"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+    "全武器の基本ステータスを表で見ます。武器ごとに、使わないアタッチメントも設定できます。"],
+  ["weapons", "compare.php", "武器比較", '<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/>',
+    "選んだ項目の偏差値で武器を比べます。"],
+  ["customs", "customs.php", "カスタム総当たり", '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+    "アタッチメントの全組み合わせから、選んだ項目が高いカスタムを探します。"],
+  ["killtime", "killtime.php", "キルタイム", '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/>',
+    "距離ごとのキルタイムと、倒すのに必要な弾数を比べます。"],
 ];
 const SLOT_LABELS = {
   muzzle: "マズル", barrel: "バレル", laser: "レーザー", site: "サイト", stock: "ストック",
@@ -58,6 +64,8 @@ function tint(score) {
 const notice = (text, kind = "") => `<div class="notice ${kind}">${esc(text)}</div>`;
 const pageHead = (title, text) => `<header class="page-head"><h1>${esc(title)}</h1><p>${text}</p></header>`;
 
+const svgIcon = (paths) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+
 function renderLayout(page, updated) {
   const active = page === "weapon" ? "weaponlist" : page;
   document.body.innerHTML = `
@@ -66,7 +74,7 @@ function renderLayout(page, updated) {
         <div class="brand"><span class="brand-mark">MW4</span><span class="brand-text">武器分析</span></div>
         <nav class="menu">${each(MENU, ([id, href, label, icon]) => `
           <a href="${href}" class="menu-item ${attr(active === id, "is-active")}" ${attr(active === id, 'aria-current="page"')}>
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><span>${label}</span>
+            ${svgIcon(icon)}<span>${label}</span>
           </a>`)}
         </nav>
         ${updated ? `<div class="sidebar-foot">データ更新日 ${esc(updated)}</div>` : ""}
@@ -133,7 +141,7 @@ function statPicker(data, selected, open) {
 
 const statHeads = (stats) => each(stats, (s) => `<th>${esc(s.label)}</th>`);
 
-// ---------- 更新履歴（ホーム） ----------
+// ---------- ホーム ----------
 
 /** 1 回分の更新。武器ごとに、同じアタッチメントの変更を 1 行にまとめる。 */
 function historyEntry(entry, open) {
@@ -173,9 +181,19 @@ async function showHistory(box) {
   </section>`;
 }
 
+async function homePage(data, content) {
+  content.innerHTML = `
+    ${pageHead("ホーム", `MW4 の武器を数値で比べるサイトです。全 ${data.weapons.length} 武器。`)}
+    <div id="history"></div>
+    <nav class="card-list" aria-label="機能">${each(MENU.filter(([id]) => id !== "home"), ([, href, label, icon, text]) => `
+      <a href="${href}" class="menu-card"><b>${svgIcon(icon)}${label}</b><p>${text}</p></a>`)}
+    </nav>`;
+  await showHistory($("#history"));
+}
+
 // ---------- 武器比較 ----------
 
-async function weaponsPage(data, content) {
+function weaponsPage(data, content) {
   const stats = selectedStats(data);
   const showValues = query.get("values") === "1";
   const columns = stats.map((s) => {
@@ -189,7 +207,6 @@ async function weaponsPage(data, content) {
 
   content.innerHTML = `
     ${pageHead("武器比較", `選んだ項目の偏差値（50 が平均・高いほど良い）。小さいほど良い項目は反転済み。全 ${data.weapons.length} 武器。`)}
-    <div id="history"></div>
     <form method="get" class="panel form-panel">
       ${statPicker(data, stats, true)}
       <div class="form-row">
@@ -209,7 +226,6 @@ async function weaponsPage(data, content) {
       </table></div>
       <p class="hint">見出しをクリックすると並べ替えられます。${usesKilltime ? `キルタイムは ${data.killtimeDistance}m・全弾胴体で計算。` : ""}</p>
     </section>`}`;
-  await showHistory($("#history"));
 }
 
 // ---------- 武器一覧 ----------
@@ -554,7 +570,7 @@ function killtimePage(data, content) {
 // ---------- 起動 ----------
 
 const PAGES = {
-  weapons: weaponsPage, weaponlist: weaponListPage, weapon: weaponPage, customs: customsPage, killtime: killtimePage,
+  home: homePage, weapons: weaponsPage, weaponlist: weaponListPage, weapon: weaponPage, customs: customsPage, killtime: killtimePage,
 };
 
 async function start() {
