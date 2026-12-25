@@ -1,0 +1,5 @@
+# 更新したファイルがすぐ反映されるよう、毎回サーバーに新しいか確認させる（変わっていなければ再送しない）
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-cache"
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>

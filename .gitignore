@@ -1,0 +1,31 @@
+# 参考用の Python 版（別のリポジトリで管理）
+# 先頭の / は必要。ないと sakura/public/cod/mw4/ まで除外される
+/mw4/
+
+# 接続情報・パスワード
+.env
+.env.*
+!.env.example
+
+# FTP・SFTP の接続設定（サーバーのパスワードが入ることがある）
+.vscode/
+.ftpconfig
+.ftppass
+sftp-config.json
+
+# Python（export_data.py・tests/）
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 書き出し途中のファイル・ログ・バックアップ
+*.tmp
+*.log
+*.bak
+
+# OS・エディターが作るファイル
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
